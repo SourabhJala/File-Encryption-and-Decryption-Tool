@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}About &amp; Security{% endblock %}
+
+{% block content %}
+<div class="sv-page-header mb-4">
+  <h1 class="sv-page-title">
+    <i class="fa-solid fa-shield-halved text-info me-2" aria-hidden="true"></i>Security Architecture &amp; Cryptography
+  </h1>
+  <p class="sv-page-subtitle mb-0">
+    Transparent cryptographic engineering behind SecureVault &mdash; how your files remain confidential and tamper-evident.
+  </p>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-md-6">
+    <article class="sv-glass-card h-100">
+      <h2 class="sv-about-title">
+        <i class="fa-solid fa-user-secret text-info me-2" aria-hidden="true"></i>What Is Encryption?
+      </h2>
+      <p class="sv-about-text mb-0">
+        Encryption transforms readable plaintext data into unreadable ciphertext using a mathematical cipher and a secret key.
+        Without the corresponding secret key, recovering the original file content is computationally infeasible, protecting
+        confidentiality at rest and during transfer.
+      </p>
+    </article>
+  </div>
+
+  <div class="col-md-6">
+    <article class="sv-glass-card h-100">
+      <h2 class="sv-about-title">
+        <i class="fa-solid fa-cube text-info me-2" aria-hidden="true"></i>What Is {{ algorithm }}?
+      </h2>
+      <p class="sv-about-text mb-0">
+        Advanced Encryption Standard with a 256-bit key in Galois/Counter Mode (AES-256-GCM) is an industry-standard
+        Authenticated Encryption with Associated Data (AEAD) cipher. It combines high-speed counter-mode encryption with
+        GHASH authentication, producing a 128-bit authentication tag alongside the ciphertext.
+      </p>
+    </article>
+  </div>
+
+  <div class="col-md-6">
+    <article class="sv-glass-card h-100">
+      <h2 class="sv-about-title">
+        <i class="fa-solid fa-key text-info me-2" aria-hidden="true"></i>What Is PBKDF2?
+      </h2>
+      <p class="sv-about-text mb-0">
+        Human passwords are not uniform 256-bit keys. SecureVault uses <span class="sv-mono text-info">{{ kdf }}</span>
+        with <span class="sv-mono text-info">{{ "{:,}".format(iterations) }}</span> iterations to stretch your password into
+        a cryptographically strong 256-bit AES key, drastically slowing down offline brute-force and dictionary attacks.
+      </p>
+    </article>
+  </div>
+
+  <div class="col-md-6">
+    <article class="sv-glass-card h-100">
+      <h2 class="sv-about-title">
+        <i class="fa-solid fa-dice text-info me-2" aria-hidden="true"></i>What Is a Cryptographic Salt?
+      </h2>
+      <p class="sv-about-text mb-0">
+        A salt is a fresh 16-byte random value generated from the operating system CSPRNG (<span class="sv-mono">os.urandom</span>)
+        for every single encryption. Even if you encrypt the exact same file twice with the same password, the derived key
+        and resulting ciphertext are completely different, defeating precomputed rainbow tables.
+      </p>
+    </article>
+  </div>
+
+  <div class="col-md-6">
+    <article class="sv-glass-card h-100">
+      <h2 class="sv-about-title">
+        <i class="fa-solid fa-shuffle text-info me-2" aria-hidden="true"></i>What Is a Nonce?
+      </h2>
+      <p class="sv-about-text mb-0">
+        A nonce ("number used once") is a unique 12-byte (96-bit) initialization value required by AES-GCM. Reusing a nonce
+        with the same key compromises GCM security, so SecureVault generates a brand-new 12-byte CSPRNG nonce alongside
+        a fresh salt on every encryption operation.
+      </p>
+    </article>
+  </div>
+
+  <div class="col-md-6">
+    <article class="sv-glass-card h-100">
+      <h2 class="sv-about-title">
+        <i class="fa-solid fa-certificate text-info me-2" aria-hidden="true"></i>What Is Authenticated Encryption?
+      </h2>
+      <p class="sv-about-text mb-0">
+        Authenticated encryption protects both <strong>confidentiality</strong> (secrecy) and <strong>integrity</strong> (tamper detection).
+        Before releasing a single decrypted byte, AES-GCM verifies the 16-byte authentication tag across both the ciphertext
+        and the 37-byte header (bound as Associated Data). Any bit flip or wrong password causes immediate rejection.
+      </p>
+    </article>
+  </div>
+</div>
+
+<section class="sv-glass-card" aria-label="Binary Format and Zero-Knowledge Guarantees">
+  <h2 class="sv-about-title mb-3">
+    <i class="fa-solid fa-diagram-project text-info me-2" aria-hidden="true"></i>How SecureVault Protects Confidentiality &amp; Integrity
+  </h2>
+  <p class="sv-about-text mb-3">
+    Every <span class="sv-mono">.enc</span> artifact follows a strict, self-describing binary container layout authenticated end-to-end via AEAD:
+  </p>
+
+  <div class="sv-format-diagram sv-mono mb-4">
+    <div class="sv-format-block">
+      <span class="sv-format-bytes">4 B</span>
+      <span class="sv-format-name">Magic ("SVLT")</span>
+    </div>
+    <div class="sv-format-block">
+      <span class="sv-format-bytes">1 B</span>
+      <span class="sv-format-name">Version (v1)</span>
+    </div>
+    <div class="sv-format-block">
+      <span class="sv-format-bytes">4 B</span>
+      <span class="sv-format-name">PBKDF2 Iter</span>
+    </div>
+    <div class="sv-format-block">
+      <span class="sv-format-bytes">16 B</span>
+      <span class="sv-format-name">Random Salt</span>
+    </div>
+    <div class="sv-format-block">
+      <span class="sv-format-bytes">12 B</span>
+      <span class="sv-format-name">Unique Nonce</span>
+    </div>
+    <div class="sv-format-block sv-format-cipher">
+      <span class="sv-format-bytes">Variable + 16 B Tag</span>
+      <span class="sv-format-name">AES-256-GCM Ciphertext + Auth Tag</span>
+    </div>
+  </div>
+
+  <ul class="sv-check-list mb-0">
+    <li><i class="fa-solid fa-check text-info me-2" aria-hidden="true"></i><strong>Zero-Knowledge Persistence:</strong> SQLite logs only operation metadata (filenames, sizes, status, timestamp) &mdash; never passwords, keys, or file contents.</li>
+    <li><i class="fa-solid fa-check text-info me-2" aria-hidden="true"></i><strong>Fail-Closed Atomic Decryption:</strong> Plaintext is verified in memory first and written atomically via <span class="sv-mono">os.replace</span>; failed authentication produces zero output files.</li>
+    <li><i class="fa-solid fa-check text-info me-2" aria-hidden="true"></i><strong>Defense in Depth:</strong> Strict CSRF protection, path traversal blocking, extension allowlisting, security headers, and non-overwriting UUID-scoped storage.</li>
+  </ul>
+</section>
+{% endblock %}

@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+{% block title %}Activity History{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end gap-3 mb-4">
+  <div>
+    <h1 class="sv-page-title mb-1">
+      <i class="fa-solid fa-clock-rotate-left text-info me-2" aria-hidden="true"></i>Activity History
+    </h1>
+    <p class="sv-page-subtitle mb-0">
+      Local audit log of cryptographic operations. Passwords and encryption keys are never stored.
+    </p>
+  </div>
+
+  <search>
+    <form action="{{ url_for('history_route') }}" method="GET" class="d-flex flex-wrap gap-2 align-items-center">
+      <label for="filter-type" class="visually-hidden">Filter by operation type</label>
+      <select id="filter-type" name="type" class="form-select form-select-sm sv-select">
+        <option value="" {% if not active_type %}selected{% endif %}>All Operations</option>
+        <option value="ENCRYPT" {% if active_type == 'ENCRYPT' %}selected{% endif %}>Encrypt</option>
+        <option value="DECRYPT" {% if active_type == 'DECRYPT' %}selected{% endif %}>Decrypt</option>
+      </select>
+
+      <label for="filter-status" class="visually-hidden">Filter by status</label>
+      <select id="filter-status" name="status" class="form-select form-select-sm sv-select">
+        <option value="" {% if not active_status %}selected{% endif %}>All Statuses</option>
+        <option value="SUCCESS" {% if active_status == 'SUCCESS' %}selected{% endif %}>Success</option>
+        <option value="FAILED" {% if active_status == 'FAILED' %}selected{% endif %}>Failed</option>
+      </select>
+
+      <button type="submit" class="btn btn-sm sv-btn-outline">Filter</button>
+      {% if active_type or active_status %}
+      <a href="{{ url_for('history_route') }}" class="btn btn-sm sv-btn-ghost">Reset</a>
+      {% endif %}
+    </form>
+  </search>
+</div>
+
+<div class="sv-glass-card">
+  {% if operations %}
+  <div tabindex="0" role="region" aria-labelledby="history-table-caption" class="table-wrapper sv-history-wrapper">
+    <table class="sv-table sv-history-table">
+      <caption id="history-table-caption" class="visually-hidden">Complete encryption and decryption operation history</caption>
+      <thead>
+        <tr>
+          <th scope="col">Original Filename</th>
+          <th scope="col">Encrypted Filename</th>
+          <th scope="col">Operation</th>
+          <th scope="col">Algorithm</th>
+          <th scope="col">File Size</th>
+          <th scope="col">Status</th>
+          <th scope="col">Timestamp (UTC)</th>
+          <th scope="col">Download</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for op in operations %}
+        <tr>
+          <th scope="row" class="sv-filename-cell sv-mono" title="{{ op.original_filename }}">{{ op.original_filename }}</th>
+          <td class="sv-filename-cell sv-mono text-secondary" title="{{ op.encrypted_filename }}">{{ op.encrypted_filename }}</td>
+          <td>
+            {% if op.operation_type == 'ENCRYPT' %}
+              <span class="sv-op-tag sv-op-encrypt"><i class="fa-solid fa-lock me-1" aria-hidden="true"></i>ENCRYPT</span>
+            {% else %}
+              <span class="sv-op-tag sv-op-decrypt"><i class="fa-solid fa-unlock me-1" aria-hidden="true"></i>DECRYPT</span>
+            {% endif %}
+          </td>
+          <td class="sv-mono">{{ op.algorithm }}</td>
+          <td class="sv-mono">{{ op.file_size | format_bytes }}</td>
+          <td>
+            {% if op.operation_status == 'SUCCESS' %}
+              <span class="sv-status-badge sv-status-success"><i class="fa-solid fa-circle-check me-1" aria-hidden="true"></i>SUCCESS</span>
+            {% else %}
+              <span class="sv-status-badge sv-status-danger"><i class="fa-solid fa-circle-xmark me-1" aria-hidden="true"></i>FAILED</span>
+            {% endif %}
+          </td>
+          <td class="sv-mono text-secondary">{{ op.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td>
+            {% if op.operation_status == 'SUCCESS' and op.stored_filename %}
+              <a href="{{ url_for('download_route', operation_id=op.id) }}" class="btn btn-sm sv-btn-sm">
+                <i class="fa-solid fa-download me-1" aria-hidden="true"></i>Get
+              </a>
+            {% else %}
+              <span class="text-secondary sv-mono">&mdash;</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div class="sv-empty-state">
+    <i class="fa-solid fa-clipboard-list sv-empty-icon" aria-hidden="true"></i>
+    <p class="mb-1 fw-semibold">No matching records found</p>
+    <p class="text-secondary small mb-0">Try clearing filters or perform a file encryption or decryption.</p>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
