@@ -1,284 +1,435 @@
-# SecureVault — File Encryption & Decryption Tool
+# 🔐 SecureVault – File Encryption & Decryption Tool
 
-> **Protect Your Files. Control Your Privacy.**
+<p align="center">
+  <strong>Protect Your Files. Control Your Privacy.</strong>
+</p>
 
-[![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?style=flat-square&logo=python&logoColor=white)](https://www.python.org/)
-[![Flask](https://img.shields.io/badge/Flask-3.x-000000?style=flat-square&logo=flask&logoColor=white)](https://flask.palletsprojects.com/)
-[![Cryptography](https://img.shields.io/badge/Cipher-AES--256--GCM-00e5ff?style=flat-square)](https://cryptography.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=flat-square)](LICENSE)
+<p align="center">
+  A Python-based cybersecurity application for secure file encryption and decryption using AES-256-GCM authenticated encryption.
+</p>
 
-**GitHub Topics:** `cybersecurity` `python` `flask` `encryption` `decryption` `aes-256-gcm` `cryptography` `file-security` `information-security`
-
----
-
-## Table of Contents
-
-1. [Project Introduction](#project-introduction)
-2. [Problem Statement](#problem-statement)
-3. [Project Objectives](#project-objectives)
-4. [Key Features](#key-features)
-5. [Technology Stack](#technology-stack)
-6. [Cryptography Architecture](#cryptography-architecture)
-7. [Encryption & Decryption Workflows](#encryption--decryption-workflows)
-8. [Folder Structure](#folder-structure)
-9. [Installation Instructions (Windows & Kali Linux)](#installation-instructions)
-10. [How to Use the Application](#how-to-use-the-application)
-11. [Application Screenshots](#application-screenshots)
-12. [Security Considerations](#security-considerations)
-13. [Testing Instructions](#testing-instructions)
-14. [Future Improvements](#future-improvements)
-15. [Author](#author)
+<p align="center">
+  ![Python](https://img.shields.io/badge/Python-3.10%2B-blue?logo=python)
+  ![Flask](https://img.shields.io/badge/Flask-3.x-black?logo=flask)
+  ![Encryption](https://img.shields.io/badge/Encryption-AES--256--GCM-green)
+  ![Security](https://img.shields.io/badge/Security-Cryptography-red)
+  ![License](https://img.shields.io/badge/License-MIT-yellow)
+</p>
 
 ---
 
-## Project Introduction
+## 📌 Project Overview
 
-**SecureVault** is a local-first cybersecurity web application built with Python, Flask, and the Python `cryptography` library. It provides an intuitive security operations dashboard for encrypting and decrypting files using **AES-256-GCM** (Authenticated Encryption with Associated Data) and **PBKDF2-HMAC-SHA256** password-based key derivation.
+**SecureVault** is a local-first file encryption and decryption web application developed using Python and Flask.
 
-Unlike naive encryption demos that reuse static IVs, omit authentication tags, or persist keys/passwords, SecureVault is engineered around modern cryptographic hygiene: fresh CSPRNG salts and nonces on every encryption, AAD-bound binary headers, fail-closed atomic decryption, strict CSRF and path traversal protections, and zero-knowledge SQLite activity auditing.
+It allows users to protect sensitive files through password-based encryption and securely restore them whenever required.
 
----
+The application uses modern cryptographic techniques to maintain file confidentiality and integrity.
 
-## Problem Statement
+Unlike basic encryption applications, SecureVault implements authenticated encryption, unique cryptographic salts and nonces, password-based key derivation, and tamper detection.
 
-Individuals and organizations frequently store sensitive documents, financial records, keys, and media on local drives or transfer them over untrusted channels. Relying on unauthenticated ciphers (such as raw AES-CBC without HMAC), weak static keys, or cloud tools that retain user credentials exposes files to silent tampering, brute-force attacks, and third-party data breaches.
+### 🎯 Project Objectives
 
----
-
-## Project Objectives
-
-- Encrypt user-uploaded files locally using **AES-256-GCM** with password-derived 256-bit keys.
-- Derive keys securely using **PBKDF2-HMAC-SHA256** with a fresh 16-byte cryptographic salt and configurable iteration count.
-- Guarantee **confidentiality and integrity** by detecting wrong passwords and any single-bit ciphertext/header modification before writing output.
-- Never store encryption passwords, raw keys, or file plaintext contents in SQLite or logs.
-- Maintain a clean local audit log of operations and encryption metrics via SQLAlchemy.
-- Deliver a responsive, accessible dark cybersecurity interface compatible with **Windows** and **Kali Linux**.
+- Protect sensitive files using AES-256-GCM encryption.
+- Generate encryption keys using PBKDF2-HMAC-SHA256.
+- Prevent unauthorized file decryption.
+- Detect corrupted or modified encrypted files.
+- Maintain secure activity logs without storing passwords or encryption keys.
+- Provide a simple and user-friendly web interface.
 
 ---
 
-## Key Features
+## ✨ Key Features
 
-- **Real Authenticated Encryption (AES-256-GCM):** 256-bit encryption + 128-bit GHASH authentication tag.
-- **Strong Key Derivation (PBKDF2-HMAC-SHA256):** Configurable work factor (default `600,000` iterations per OWASP guidance).
-- **Unique Salt & Nonce Per File:** Fresh 16-byte salt and 12-byte nonce generated from `os.urandom()` for every encryption.
-- **Authenticated Header (AAD):** 37-byte `.enc` header (`SVLT` magic, version, iteration count, salt, nonce) is bound as Associated Authenticated Data.
-- **Fail-Closed Atomic Writes:** Decrypted files are verified in memory first and written atomically via `os.replace()`; failed authentication produces zero output files.
-- **Cybersecurity Dashboard:** Live metrics for encrypted files, decrypted files, data volume processed, auth rejections, and security posture.
-- **Modern UX:** Drag-and-drop uploads, real-time password strength meter, show/hide toggles, progress indicator, and responsive tables.
-- **Activity History:** Filterable audit table (`ENCRYPT`/`DECRYPT`, `SUCCESS`/`FAILED`) backed by SQLite.
-- **Security Hardening:** Flask-WTF CSRF protection, path traversal blocking, extension allowlisting, file size limits, strict CSP & HTTP security headers.
-
----
-
-## Technology Stack
-
-| Layer | Technology |
-| :--- | :--- |
-| **Backend** | Python 3.10+, Flask, Flask-SQLAlchemy, Flask-WTF |
-| **Cryptography** | `cryptography` (`AESGCM`, `PBKDF2HMAC`, SHA-256) |
-| **Database** | SQLite + SQLAlchemy ORM |
-| **Frontend** | HTML5, CSS3, JavaScript (ES6+), Bootstrap 5, Font Awesome |
-| **Testing** | Pytest |
+| Feature | Description |
+|---|---|
+| AES-256-GCM | Authenticated file encryption |
+| PBKDF2-HMAC-SHA256 | Secure password-based key derivation |
+| Unique Salt | Generates a fresh 16-byte salt |
+| Unique Nonce | Generates a fresh 12-byte nonce |
+| Tamper Detection | Detects modifications to encrypted files |
+| Password Protection | Prevents unauthorized decryption |
+| File Integrity | Authenticated decryption before output |
+| Activity History | Records encryption and decryption operations |
+| Security Dashboard | Displays application activity and metrics |
+| CSRF Protection | Protects web forms against CSRF attacks |
+| Path Traversal Protection | Validates filenames and prevents unsafe paths |
+| File Validation | Enforces supported file extensions and size limits |
 
 ---
 
-## Cryptography Architecture
+## 🛠️ Technology Stack
 
-Every encrypted `.enc` file produced by SecureVault follows a 37-byte binary header plus authenticated ciphertext:
+**Backend**
+- Python 3.10+
+- Flask
+- Flask-SQLAlchemy
+- Flask-WTF
+
+**Cryptography**
+- AES-256-GCM
+- PBKDF2-HMAC-SHA256
+- SHA-256
+- Python Cryptography Library
+
+**Frontend**
+- HTML5
+- CSS3
+- JavaScript
+- Bootstrap 5
+- Font Awesome
+
+**Database**
+- SQLite
+- SQLAlchemy
+
+**Testing**
+- Pytest
+
+---
+
+## 🔐 Cryptographic Architecture
+
+SecureVault uses authenticated encryption to protect files.
+
+### 1. AES-256-GCM
+
+AES-256-GCM provides:
+
+- Confidentiality
+- Data integrity
+- Authentication
+
+It uses a 256-bit encryption key and produces a 128-bit authentication tag.
+
+### 2. PBKDF2-HMAC-SHA256
+
+The application derives a cryptographic key from the user's password using PBKDF2-HMAC-SHA256.
+
+Default configuration:
+
+- Algorithm: SHA-256
+- Iterations: 600,000
+- Salt length: 16 bytes
+- Derived key length: 32 bytes
+
+### 3. Unique Salt and Nonce
+
+Every encryption operation generates:
+
+- A new 16-byte cryptographically random salt.
+- A new 12-byte cryptographically random nonce.
+
+This prevents reuse of the same encryption parameters across files.
+
+### 4. Encrypted File Structure
+
+SecureVault uses a custom `.enc` file format.
 
 ```text
-+---------------+-------------+------------------+----------------+----------------+------------------------------------+
-| Magic (4 B)   | Version(1B) | Iterations (4 B) | Salt (16 B)    | Nonce (12 B)   | AES-256-GCM Ciphertext + Tag (16B) |
-| b"SVLT"       | 0x01        | uint32 big-endian| os.urandom(16) | os.urandom(12) | AESGCM.encrypt(nonce, data, header)|
-+---------------+-------------+------------------+----------------+----------------+------------------------------------+
++----------------+----------------+
+| Magic Bytes    | 4 Bytes        |
+| Version        | 1 Byte         |
+| Iterations     | 4 Bytes        |
+| Salt           | 16 Bytes       |
+| Nonce          | 12 Bytes       |
++----------------+----------------+
+| AES-GCM Ciphertext + Auth Tag    |
++---------------------------------+
 ```
 
-- **Key Derivation:** `PBKDF2-HMAC-SHA256(password, salt, iterations) -> 32-byte (256-bit) AES key`
-- **AEAD Binding:** The entire 37-byte header is passed as `associated_data` (`AAD`) to `AESGCM`. Any modification to the header or ciphertext invalidates the 128-bit GCM authentication tag.
+The 37-byte header is authenticated as Additional Authenticated Data (AAD).
+
+Any modification to the authenticated header or ciphertext causes authentication to fail.
 
 ---
 
-## Encryption & Decryption Workflows
+## ⚙️ Installation and Setup
 
-### Encryption Workflow (`POST /encrypt`)
+### Requirements
 
-1. Validate uploaded file presence, safe filename (no traversal), allowed extension, and non-empty matching passwords.
-2. Read the file in binary mode (`"rb"`).
-3. Generate a 16-byte random salt and 12-byte random nonce using `os.urandom()`.
-4. Derive a 256-bit key using `PBKDF2-HMAC-SHA256`.
-5. Pack the 37-byte `SVLT` header and encrypt the payload with `AES-256-GCM` (binding the header as AAD).
-6. Atomically write `<uuid>_<filename>.enc` to `encrypted_files/` and delete the temporary upload.
-7. Log operation metadata (without password or key) to SQLite and return a secure download link.
+- Python 3.10 or above
+- Git
+- pip
+- Windows / Kali Linux / Ubuntu
 
-### Decryption Workflow (`POST /decrypt`)
+### 🪟 Windows Installation
 
-1. Validate uploaded `.enc` file presence, safe filename, and non-empty password.
-2. Parse and verify the 37-byte `SVLT` header (magic bytes, format version, iteration bounds).
-3. Re-derive the 256-bit key using the extracted salt, iteration count, and user-supplied password.
-4. Decrypt and verify the 128-bit GCM authentication tag in memory via `AESGCM.decrypt()`.
-5. If authentication fails (wrong password or tampered file), abort immediately with zero output files written and record `FAILED` status.
-6. If authentication succeeds, atomically write the restored file to `decrypted_files/` and provide a secure download link.
-
----
-
-## Folder Structure
-
-```text
-.
-├── app.py                      # Flask application factory, routes, security headers & upload controls
-├── config.py                   # Environment-driven configuration & testing config
-├── requirements.txt            # Python dependencies
-├── .env.example                # Environment variable template
-├── .gitignore                  # Excludes venv, .env, DB, and runtime user files
-├── LICENSE                     # MIT License
-├── README.md                   # Project documentation
-├── encryption/
-│   ├── __init__.py
-│   ├── file_format.py          # SVLT binary header spec, validation, and PBKDF2 key derivation
-│   ├── encrypt.py              # AES-256-GCM encryption and atomic file writes
-│   └── decrypt.py              # Fail-closed AES-256-GCM decryption & tag verification
-├── database/
-│   ├── __init__.py
-│   └── models.py               # User, FileOperation, and ApplicationSetting SQLAlchemy models
-├── templates/                  # Jinja2 templates (base, index, encrypt, decrypt, history, about)
-├── static/
-│   ├── css/style.css           # Dark cybersecurity glassmorphic UI styles
-│   ├── js/script.js            # Drag-drop, password strength, toggles, AJAX progress
-│   └── images/
-├── tests/
-│   ├── test_encryption.py      # Encryption unit tests
-│   ├── test_decryption.py      # Decryption & tamper detection tests
-│   └── test_security.py        # Web validation, CSRF, path traversal & DB privacy tests
-├── uploads/                    # Ephemeral staging directory (auto-cleaned)
-├── encrypted_files/            # Generated .enc output artifacts (gitignored)
-├── decrypted_files/            # Restored output artifacts (gitignored)
-└── instance/                   # Local SQLite database directory (gitignored)
-```
-
----
-
-## Installation Instructions
-
-### Windows (PowerShell)
+**Step 1: Clone the repository**
 
 ```powershell
-# 1. Clone the repository and enter the directory
-git clone <your-repo-url>
-cd <repo-folder>
+git clone https://github.com/SourabhJala/File-Encryption-and-Decryption-Tool.git
 
-# 2. Create and activate a virtual environment
+cd File-Encryption-and-Decryption-Tool
+```
+
+**Step 2: Create a virtual environment**
+
+```powershell
 python -m venv .venv
+```
+
+**Step 3: Activate the environment**
+
+```powershell
 .\.venv\Scripts\Activate.ps1
+```
 
-# 3. Install dependencies
+**Step 4: Install dependencies**
+
+```powershell
 python -m pip install -r requirements.txt
+```
 
-# 4. Configure environment variables
+**Step 5: Configure environment variables**
+
+```powershell
 Copy-Item .env.example .env
-# Edit .env and set a strong random SECRET_KEY
+```
 
-# 5. Run the application
+Generate a secure Flask secret key:
+
+```powershell
+python -c "import secrets; print(secrets.token_hex(32))"
+```
+
+Add the generated key to your `.env` file.
+
+**Step 6: Start the application**
+
+```powershell
 python app.py
 ```
 
-Open `http://127.0.0.1:5000` in your browser.
+Open your browser:
 
-### Kali Linux / Debian / Ubuntu
+```text
+http://127.0.0.1:5000
+```
+
+### 🐉 Kali Linux / Ubuntu Installation
+
+**Step 1: Install Python and Git**
 
 ```bash
-# 1. Clone the repository and enter the directory
-git clone <your-repo-url>
-cd <repo-folder>
+sudo apt update
 
-# 2. Ensure Python 3 & venv are available
-sudo apt update && sudo apt install -y python3 python3-venv python3-pip
+sudo apt install python3 python3-pip python3-venv git -y
+```
 
-# 3. Create and activate a virtual environment
+**Step 2: Clone the repository**
+
+```bash
+git clone https://github.com/SourabhJala/File-Encryption-and-Decryption-Tool.git
+
+cd File-Encryption-and-Decryption-Tool
+```
+
+**Step 3: Create a virtual environment**
+
+```bash
 python3 -m venv .venv
+```
+
+**Step 4: Activate the environment**
+
+```bash
 source .venv/bin/activate
+```
 
-# 4. Install dependencies
+**Step 5: Install dependencies**
+
+```bash
 pip install -r requirements.txt
+```
 
-# 5. Configure environment variables
+**Step 6: Configure environment**
+
+```bash
 cp .env.example .env
-python3 -c "import secrets; print('SECRET_KEY=' + secrets.token_hex(32))" >> .env
+```
 
-# 6. Run the application
+Generate a secret key:
+
+```bash
+python3 -c "import secrets; print('SECRET_KEY=' + secrets.token_hex(32))" >> .env
+```
+
+**Step 7: Run SecureVault**
+
+```bash
 python3 app.py
 ```
 
-Open `http://127.0.0.1:5000` in your browser.
+Open:
+
+```text
+http://127.0.0.1:5000
+```
 
 ---
 
-## How to Use the Application
+## 🚀 How to Use SecureVault
 
-1. **Dashboard (`/`):** Monitor total encrypted/decrypted files, processed volume, auth rejections, and cryptographic specifications.
-2. **Encrypt (`/encrypt`):** Drag and drop (or browse) a supported file, enter and confirm a strong password, click **Encrypt File**, and download the generated `.enc` file.
-3. **Decrypt (`/decrypt`):** Upload a `.enc` file, enter the original password, click **Decrypt File**, and download the authenticated restored file.
-4. **Activity History (`/history`):** Filter and review past encryption/decryption operations and download available outputs.
-5. **About & Security (`/about`):** Review detailed explanations of AES-256-GCM, PBKDF2, salts, nonces, and the `.enc` binary container.
+### File Encryption
 
----
+1. Open the SecureVault dashboard.
+2. Navigate to the Encrypt section.
+3. Select the file you want to protect.
+4. Enter a strong encryption password.
+5. Confirm the password.
+6. Click the Encrypt File button.
+7. Download your encrypted `.enc` file.
 
-## Application Screenshots
+### File Decryption
 
-> *Placeholder links — capture screenshots from the live local app and store them under `static/images/` before publishing to GitHub.*
+1. Navigate to the Decrypt section.
+2. Upload your encrypted `.enc` file.
+3. Enter the original encryption password.
+4. Click Decrypt File.
+5. Download the restored original file.
 
-- **Dashboard Overview:** `![SecureVault Dashboard](static/images/screenshot-dashboard.png)`
-- **File Encryption Page:** `![SecureVault Encrypt](static/images/screenshot-encrypt.png)`
-- **File Decryption Page:** `![SecureVault Decrypt](static/images/screenshot-decrypt.png)`
-- **Activity History:** `![SecureVault History](static/images/screenshot-history.png)`
-- **Security Architecture:** `![SecureVault Security](static/images/screenshot-about.png)`
-
----
-
-## Security Considerations
-
-- **Local Development Binding:** Defaults to `127.0.0.1:5000` with `FLASK_DEBUG=false`. To deploy on a network, run behind a TLS-terminating reverse proxy (e.g., Nginx + Gunicorn) with `SESSION_COOKIE_SECURE=true` and a strong `SECRET_KEY`.
-- **Password Responsibility:** SecureVault does not store or recover passwords. If a password is forgotten, the encrypted `.enc` file cannot be decrypted.
-- **Memory & File Hygiene:** Uploaded temp files are deleted immediately after processing, and `.gitignore` prevents committing `instance/`, `.env`, `uploads/`, `encrypted_files/`, or `decrypted_files/`.
-- **In-Memory Processing Note:** `AESGCM` processes files in memory up to `MAX_FILE_SIZE_MB` (default `50 MB`). Very large multi-gigabyte files would require chunked streaming AEAD.
+**Important:** You must use the original password to decrypt your file. SecureVault does not provide password recovery.
 
 ---
 
-## Testing Instructions
+## 🧪 Security Testing
 
-Run the complete automated test suite using `pytest`:
+SecureVault includes automated tests using Pytest.
+
+Run the test suite:
 
 ```bash
 pytest -v
 ```
 
-The test suite verifies:
-- TXT, PDF, and PNG image encryption
-- Binary round-trip decryption
-- Incorrect password rejection & tampered ciphertext/header detection
-- Invalid/corrupted `.enc` file rejection
-- Empty file and empty password handling
-- Distinct salt/nonce/ciphertext on repeated encryption
-- Unsupported file extension rejection
-- Zero partial files created on failed decryption
-- Zero password leakage in SQLite database rows or raw DB file
-- Upload validation, CSRF enforcement, and path traversal prevention
+### Security Test Cases
+
+| Test Case | Expected Result |
+|---|---|
+| Valid file encryption | Encryption successful |
+| Valid file decryption | Original file restored |
+| Incorrect password | Decryption rejected |
+| Modified ciphertext | Authentication failure |
+| Modified file header | File rejected |
+| Corrupted encrypted file | Safe rejection |
+| Empty password | Validation error |
+| Unsupported extension | Upload rejected |
+| Repeated encryption | Unique encryption parameters |
+| Path traversal attempt | Unsafe path rejected |
+| CSRF validation | Invalid request rejected |
+| Database inspection | No plaintext passwords or raw encryption keys |
+
+### Verify File Integrity
+
+After decrypting a file, compare its SHA-256 hash with the original file.
+
+Windows:
+
+```powershell
+Get-FileHash .\original.txt -Algorithm SHA256
+
+Get-FileHash .\decrypted.txt -Algorithm SHA256
+```
+
+Both hashes should match.
 
 ---
 
-## Future Improvements
+## 📁 Project Structure
 
-- Chunked streaming AES-256-GCM encryption for multi-gigabyte files.
-- Argon2id key derivation option alongside PBKDF2-HMAC-SHA256.
-- Optional multi-user authentication with per-user encrypted vault isolation.
-- Automatic scheduled cleanup / TTL expiration for temporary download artifacts.
-- CLI companion script for headless batch encryption on Linux/Windows servers.
+```text
+File-Encryption-and-Decryption-Tool/
+│
+├── app.py
+├── config.py
+├── requirements.txt
+├── .env.example
+├── .gitignore
+├── README.md
+├── LICENSE
+│
+├── encryption/
+│   ├── __init__.py
+│   ├── encrypt.py
+│   ├── decrypt.py
+│   └── file_format.py
+│
+├── database/
+│   ├── __init__.py
+│   └── models.py
+│
+├── templates/
+│
+├── static/
+│   ├── css/
+│   ├── js/
+│   └── images/
+│
+├── tests/
+│   ├── test_encryption.py
+│   ├── test_decryption.py
+│   └── test_security.py
+│
+├── uploads/
+├── encrypted_files/
+├── decrypted_files/
+└── instance/
+```
 
 ---
 
-## Author
+## 🛡️ Security Considerations
 
-**SecureVault** — Built as a cybersecurity & applied cryptography portfolio project.
-Feel free to fork, audit, and open issues or pull requests.
-#   F i l e - E n c r y p t i o n - a n d - D e c r y p t i o n - T o o l -  
- #   F i l e - E n c r y p t i o n - a n d - D e c r y p t i o n - T o o l -  
- 
+- Never share your encryption password.
+- Keep your Flask secret key private.
+- Do not commit `.env` files to GitHub.
+- Use strong, unique passwords.
+- Keep encrypted backups of important files.
+- Run the application locally unless properly configured for secure deployment.
+- Use HTTPS and a production-ready WSGI server when deploying beyond localhost.
+- The current application processes files in memory, with a default maximum file size of 50 MB.
+
+---
+
+## 🔮 Future Improvements
+
+Potential enhancements include:
+
+- Argon2id password-based key derivation.
+- Chunked encryption for large files.
+- Multi-user authentication.
+- Role-based access control.
+- Automatic temporary file cleanup.
+- Command-line encryption and decryption support.
+- Additional security monitoring and audit features.
+
+---
+
+## 👨‍💻 Author
+
+**Sourabh Jala**
+
+Cybersecurity Enthusiast | Ethical Hacking | Web Application Security | VAPT
+
+GitHub: [@SourabhJala](https://github.com/SourabhJala)
+
+Project Repository: [File Encryption and Decryption Tool](https://github.com/SourabhJala/File-Encryption-and-Decryption-Tool)
+
+---
+
+## 📜 License
+
+This project is licensed under the MIT License.
+
+See the [LICENSE](LICENSE) file for details.
+
+---
+
+<p align="center">
+  <strong>Secure Your Files. Protect Your Privacy. 🔐</strong>
+</p>
+
+<p align="center">
+  If you find this project useful, consider giving it a ⭐ on GitHub.
+</p>
