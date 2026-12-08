@@ -279,3 +279,5 @@ The test suite verifies:
 
 **SecureVault** — Built as a cybersecurity & applied cryptography portfolio project.
 Feel free to fork, audit, and open issues or pull requests.
+#   F i l e - E n c r y p t i o n - a n d - D e c r y p t i o n - T o o l -  
+ 
